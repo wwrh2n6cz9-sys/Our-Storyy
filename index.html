@@ -177,6 +177,21 @@
       color: var(--muted);
     }
 
+    .love-letter p {
+      margin-bottom: 14px;
+      line-height: 1.95;
+      color: var(--text);
+    }
+
+    .love-letter .sign {
+      text-align: center;
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--accent2);
+      margin-top: 18px;
+      margin-bottom: 0;
+    }
+
     .gallery {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -202,6 +217,7 @@
 
     .song-label { font-size: 14px; color: var(--accent2); font-weight: 600; }
     audio { width: 100%; border-radius: 12px; }
+    .audio-note { font-size: 12px; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -231,8 +247,9 @@
 
         <div class="music-bar">
           <div class="song-label">🎵 أبو عيون جريئة — عبد الحليم حافظ</div>
-          <button id="playBtn">تشغيل الأغنية</button>
-          <audio id="bgMusic" controls loop src="abo-oyoun-jareeaa.mp3"></audio>
+          <button id="playBtn" type="button">تشغيل الأغنية</button>
+          <audio id="bgMusic" controls playsinline preload="metadata" loop src="abo-oyoun-jareeaa.mp3"></audio>
+          <div class="audio-note" id="audioStatus">لو الصوت مشتغلش تلقائي، دوسي على الزرار أو شريط الصوت.</div>
         </div>
       </div>
 
@@ -312,12 +329,21 @@
         </div>
       </div>
 
+      <h2 class="section-title">💌 رسالتي ليك</h2>
+      <section class="glass love-letter">
+        <p>مش عارفة أبدأ أقولك إيه، بس حاسة إن السنة دي هتفضل مميزة عندي مهما عدّى بعدها سنين، لأنها السنة اللي جمعتني بيك، والسنة اللي عرفت فيها يعني إيه أحب حد وأبقى مبسوطة بوجوده في حياتي.</p>
+        <p>دي أول سنة جديدة بتدخل علينا وإحنا مع بعض، وأول مرة أستقبل سنة وأنا عندي شخص أتمنى يفضل معايا في كل السنين اللي جاية.</p>
+        <p>عايزاك تعرف إن وجودك فارق معايا، وكل لحظة بينا ليها مكانة عندي، ونفسي نكبر سوا ونعيش ذكريات أكتر وأكتر.</p>
+        <p>يارب السنة الجديدة تكون مليانة حاجات حلوة لينا، وكل سنة وإنت حبيبي وحياتي كلها، ويارب دي تكون أول سنة من سنين كتير أوي نبدأها وننهيها وإحنا سوا وبنحب بعض.</p>
+        <p class="sign">بحبك أوي ❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️</p>
+      </section>
+
       <h2 class="section-title">📸 صورنا</h2>
       <div class="gallery">
-        <img src="photo1.jpg" alt="صورة 1" />
-        <img src="photo2.jpg" alt="صورة 2" />
-        <img src="photo3.jpg" alt="صورة 3" />
-        <img src="photo4.jpg" alt="صورة 4" />
+        <img src="photo1.JPG" alt="صورة 1" />
+        <img src="photo2.JPG" alt="صورة 2" />
+        <img src="photo3.JPG" alt="صورة 3" />
+        <img src="photo4.JPG" alt="صورة 4" />
       </div>
     </main>
   </div>
@@ -331,6 +357,12 @@
     const passInput = document.getElementById("passInput");
     const errMsg = document.getElementById("errMsg");
     const bgMusic = document.getElementById("bgMusic");
+    const playBtn = document.getElementById("playBtn");
+    const audioStatus = document.getElementById("audioStatus");
+
+    function syncPlayButton() {
+      playBtn.textContent = bgMusic.paused ? "تشغيل الأغنية" : "إيقاف الأغنية";
+    }
 
     function typeMessage(text, el, speed = 45) {
       let i = 0;
@@ -347,7 +379,13 @@
         lockScreen.style.display = "none";
         mainContent.style.display = "block";
         typeMessage("كل يوم بيعدي وأنا مبسوطة إنك في حياتي، ولسه الحكاية مكملة ❤️", document.getElementById("typingText"));
-        bgMusic.play().catch(() => {});
+        bgMusic.play().then(() => {
+          audioStatus.textContent = "الأغنية شغالة دلوقتي ❤️";
+          syncPlayButton();
+        }).catch(() => {
+          audioStatus.textContent = "دوسي على «تشغيل الأغنية» عشان الصوت يبدأ.";
+          syncPlayButton();
+        });
       } else {
         errMsg.textContent = "الباسورد غلط، جربي تاني";
       }
@@ -356,9 +394,25 @@
     document.getElementById("unlockBtn").addEventListener("click", unlock);
     passInput.addEventListener("keydown", (e) => { if (e.key === "Enter") unlock(); });
 
-    document.getElementById("playBtn").addEventListener("click", () => {
-      if (bgMusic.paused) bgMusic.play();
-      else bgMusic.pause();
+    playBtn.addEventListener("click", () => {
+      if (bgMusic.paused) {
+        bgMusic.play().then(() => {
+          audioStatus.textContent = "الأغنية شغالة دلوقتي ❤️";
+          syncPlayButton();
+        }).catch(() => {
+          audioStatus.textContent = "تأكدي إن ملف abo-oyoun-jareeaa.mp3 مرفوع في GitHub بنفس الاسم.";
+        });
+      } else {
+        bgMusic.pause();
+        audioStatus.textContent = "تم إيقاف الأغنية.";
+        syncPlayButton();
+      }
+    });
+
+    bgMusic.addEventListener("play", syncPlayButton);
+    bgMusic.addEventListener("pause", syncPlayButton);
+    bgMusic.addEventListener("error", () => {
+      audioStatus.textContent = "ملف الأغنية (abo-oyoun-jareeaa.mp3) مش لاقيينه في المستودع.";
     });
 
     function updateCounter() {
